@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MISIÓN CUMPLE: EL DESAFÍO MINERO DE FABIO</title>
+    <style>
+        /* ========================================================
+           IMPORTACIÓN DE FUENTES (Google Fonts)
+           ======================================================== */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+        /* ========================================================
+           VARIABLES Y PALETA DE COLORES
+           ======================================================== */
+        :root {
+            --bg-mine: #1A1412;
+            --uni-guinda: #7A1C1C;
+            --uni-guinda-dark: #4A1010;
+            --uni-oro: #F4B41A;
+            --uni-oro-dark: #B8860B;
+            --rock-light: #3E3B39;
+            --rock-dark: #2B2826;
+            --rock-shadow: #151413;
+            --success: #2ECC71;
+            --error: #E74C3C;
+            --text-main: #FFFFFF;
+            
+            --font-title: 'Press Start 2P', cursive;
+            --font-text: 'VT323', monospace;
+        }
+
+        /* ========================================================
+           ESTILOS GLOBALES & RESET
+           ======================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-mine);
+            /* Textura de mina pixelada con gradientes */
+            background-image: 
+                linear-gradient(45deg, #130f0d 25%, transparent 25%, transparent 75%, #130f0d 75%, #130f0d),
+                linear-gradient(45deg, #130f0d 25%, transparent 25%, transparent 75%, #130f0d 75%, #130f0d);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            color: var(--text-main);
+            font-family: var(--font-text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        h1, h2, h3, button, .retro-font {
+            font-family: var(--font-title);
+            text-transform: uppercase;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            text-align: center;
+            z-index: 10;
+        }
+        
+        .screen.active {
+            display: flex;
+        }
+
+        /* ========================================================
+           COMPONENTES Y BOTONES RETRO 3D
+           ======================================================== */
+        .btn-retro {
+            background-color: var(--rock-light);
+            color: var(--text-main);
+            border: 4px solid #000;
+            box-shadow: 
+                inset 4px 4px 0px rgba(255, 255, 255, 0.15),
+                inset -4px -4px 0px rgba(0, 0, 0, 0.6),
+                4px 4px 0px #000;
+            padding: 15px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s, background-color 0.2s;
+            display: inline-block;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .btn-retro:active {
+            transform: translate(4px, 4px);
+            box-shadow: 
+                inset 4px 4px 0px rgba(0, 0, 0, 0.6),
+                inset -4px -4px 0px rgba(255, 255, 255, 0.15),
+                0px 0px 0px #000;
+        }
+
+        .btn-guinda { background-color: var(--uni-guinda); }
+        .btn-guinda:hover { background-color: #922222; }
+        
+        .btn-oro { background-color: var(--uni-oro); color: #000; }
+        .btn-oro:hover { background-color: #ffc94d; }
+
+        /* ========================================================
+           GRÁFICOS PIXEL ART (SVGs INLINE)
+           ======================================================== */
+        svg.pixel-art {
+            shape-rendering: crispEdges;
+        }
+
+        .blink-light {
+            animation: blink 1.5s infinite alternate;
+        }
+
+        @keyframes blink {
+            0% { fill: #FFF; filter: drop-shadow(0 0 2px #FFF); }
+            100% { fill: #FFD700; filter: drop-shadow(0 0 10px #FFD700); }
+        }
+
+        /* ========================================================
+           PANTALLA DE INICIO
+           ======================================================== */
+        #screen-start h1 {
+            color: var(--uni-oro);
+            text-shadow: 4px 4px 0px var(--uni-guinda-dark), -2px -2px 0px #000, 2px -2px 0px #000, -2px 2px 0px #000, 2px 2px 0px #000;
+            font-size: 26px;
+            line-height: 1.6;
+            margin: 20px 0 10px 0;
+            animation: float 2.5s infinite ease-in-out;
+            max-width: 800px;
+        }
+        
+        #screen-start p.subtitle {
+            font-size: 32px;
+            margin-bottom: 30px;
+            color: #ccc;
+            text-shadow: 2px 2px #000;
+        }
+
+        .hero-graphics {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* ========================================================
+           INTERFAZ DE JUEGO (HUD)
+           ======================================================== */
+        #game-container {
+            width: 100%;
+            max-width: 900px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            margin: 0 auto;
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--rock-dark);
+            border: 4px solid var(--uni-guinda);
+            box-shadow: 0 6px 0 var(--rock-shadow);
+            padding: 10px 20px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .hud::before, .hud::after {
+            content: '';
+            position: absolute;
+            width: 16px; height: 16px;
+            background: var(--uni-oro);
+            border: 2px solid #000;
+        }
+        .hud::before { left: -10px; top: 50%; transform: translateY(-50%); }
+        .hud::after { right: -10px; top: 50%; transform: translateY(-50%); }
+
+        .lives { color: var(--error); font-size: 18px; letter-spacing: 2px; display: flex; gap: 5px; align-items: center;}
+        .progress { color: var(--uni-oro); font-size: 14px; text-shadow: 2px 2px 0 #000;}
+        
+        .audio-btn {
+            background: none; border: none; cursor: pointer; font-size: 24px;
+            filter: drop-shadow(2px 2px 0px #000);
+        }
+
+        /* ÁREA DE PREGUNTA */
+        .question-box {
+            background-color: rgba(20, 15, 13, 0.95);
+            border: 6px solid var(--uni-oro);
+            border-image: linear-gradient(to bottom right, var(--uni-oro) 0%, var(--uni-guinda) 100%) 1;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 6px 6px 0 #000;
+            padding: 30px;
+            margin-bottom: 25px;
+            min-height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        /* Adornos esquineros pixelados */
+        .corner-dec { position: absolute; width: 24px; height: 24px; }
+        .corner-tl { top: -12px; left: -12px; }
+        .corner-tr { top: -12px; right: -12px; }
+        .corner-bl { bottom: -12px; left: -12px; }
+        .corner-br { bottom: -12px; right: -12px; }
+
+        .question-text {
+            font-size: 42px;
+            line-height: 1.1;
+            text-align: center;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        /* ÁREA DE OPCIONES */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            flex-grow: 1;
+        }
+
+        .option-btn {
+            font-size: 32px;
+            font-family: var(--font-text);
+            text-transform: none;
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            text-align: left;
+            text-shadow: 1px 1px 0px #000;
+        }
+        
+        .option-btn:hover { 
+            background-color: #55514E; 
+            border-color: var(--uni-oro);
+        }
+
+        .option-letter {
+            color: var(--uni-oro);
+            font-family: var(--font-title);
+            font-size: 16px;
+            margin-right: 15px;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        /* ÁREA INFERIOR */
+        .bottom-area {
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            padding-bottom: 15px;
+        }
+
+        /* ========================================================
+           MODAL DE PISTA
+           ======================================================== */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background-color: #211c19;
+            background-image: url('data:image/svg+xml;utf8,<svg width="4" height="4" xmlns="http://www.w3.org/2000/svg"><rect width="4" height="4" fill="%23211c19"/><rect width="2" height="2" fill="%231a1613"/></svg>');
+            border: 8px solid var(--uni-oro);
+            box-shadow: 0 0 0 4px #000, inset 0 0 0 4px #000;
+            padding: 40px 30px;
+            max-width: 90%;
+            width: 600px;
+            text-align: center;
+            transform: scale(0.5) translateY(100px);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal.visible .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .hint-text {
+            font-size: 46px;
+            color: #FFF;
+            margin-bottom: 30px;
+            line-height: 1.2;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        /* ========================================================
+           PANTALLA GAME OVER & RECUPERACIÓN
+           ======================================================== */
+        .big-alert {
+            font-size: 32px;
+            margin-bottom: 20px;
+            text-shadow: 4px 4px 0px #000;
+        }
+        
+        /* ========================================================
+           PANTALLA FINAL (TICKET DORADO)
+           ======================================================== */
+        .golden-ticket {
+            background: linear-gradient(135deg, var(--uni-oro) 0%, var(--uni-oro-dark) 100%);
+            border: 4px dashed var(--uni-guinda-dark);
+            padding: 3px;
+            max-width: 650px;
+            width: 95%;
+            margin: 20px auto;
+            position: relative;
+            box-shadow: 0 15px 40px rgba(244, 180, 26, 0.4), 0 0 0 8px #000;
+            text-align: left;
+        }
+        
+        .ticket-inner {
+            background-color: var(--uni-oro);
+            border: 4px solid var(--uni-guinda);
+            padding: 25px 30px;
+            position: relative;
+        }
+
+        .ticket-title {
+            text-align: center;
+            font-size: 20px;
+            color: var(--uni-guinda-dark);
+            margin-bottom: 20px;
+            border-bottom: 4px double var(--uni-guinda);
+            padding-bottom: 15px;
+            text-shadow: 1px 1px 0px rgba(255,255,255,0.5);
+        }
+
+        .ticket-details {
+            font-size: 38px;
+            line-height: 1.3;
+            color: #111;
+        }
+
+        .ticket-stamp {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            border: 4px solid var(--uni-guinda);
+            color: var(--uni-guinda);
+            padding: 10px;
+            font-size: 18px;
+            transform: rotate(-15deg);
+            opacity: 0.9;
+            text-shadow: 1px 1px 0px rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* ========================================================
+           ANIMACIONES & EFECTOS
+           ======================================================== */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-6px, 0, 0); }
+            20%, 80% { transform: translate3d(6px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-10px, 0, 0); }
+            40%, 60% { transform: translate3d(10px, 0, 0); }
+        }
+
+        /* Partículas CSS */
+        .particle {
+            position: absolute;
+            width: 10px; height: 10px;
+            pointer-events: none;
+            z-index: 50;
+            box-shadow: inset -2px -2px 0 rgba(0,0,0,0.3);
+            animation: pop 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+        }
+
+        @keyframes pop {
+            0% { opacity: 1; transform: scale(1) translate(0, 0) rotate(0deg); }
+            100% { opacity: 0; transform: scale(0) translate(var(--tx), var(--ty)) rotate(360deg); }
+        }
+
+        /* ========================================================
+           RESPONSIVE DESIGN (MÓVIL)
+           ======================================================== */
+        @media (max-width: 650px) {
+            .options-grid { grid-template-columns: 1fr; gap: 12px; }
+            #screen-start h1 { font-size: 18px; }
+            .question-text { font-size: 32px; }
+            .option-btn { font-size: 28px; padding: 12px; }
+            .hint-text { font-size: 36px; }
+            .ticket-details { font-size: 26px; }
+            .ticket-title { font-size: 14px; }
+            .ticket-stamp { font-size: 12px; border-width: 2px; }
+            .hero-graphics svg { width: 48px; height: 48px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= SVGs REUTILIZABLES (DEFS) ================= -->
+    <svg width="0" height="0" style="position:absolute;">
+        <defs>
+            <!-- Casco Minero -->
+            <g id="svg-helmet">
+                <!-- Contorno -->
+                <path fill="#000" d="M12 4h40v4h4v8h4v16h-4v4H52v4H12v-4H8v-4H4V16h4v-8h4V4z"/>
+                <!-- Casco Guinda -->
+                <path fill="#7A1C1C" d="M16 8h32v4h4v8h4v12H8V20h4v-8h4V8z"/>
+                <path fill="#9C2525" d="M20 12h24v4h-24z"/> <!-- Brillo -->
+                <!-- Luz del casco -->
+                <rect x="24" y="16" width="16" height="12" fill="#3E3B39" />
+                <rect x="28" y="20" width="8" height="4" fill="#FFF" class="blink-light" />
+            </g>
+
+            <!-- Pico Minero -->
+            <g id="svg-pickaxe">
+                <path fill="#000" d="M4 52l8 8 40-40-8-8-40 40z"/>
+                <!-- Mango madera -->
+                <path fill="#8B4513" d="M8 52l4 4 36-36-4-4-36 36z"/>
+                <!-- Cabeza acero -->
+                <path fill="#000" d="M36 12l4-8 16 8 8 16-8 4-8-16-12-4z"/>
+                <path fill="#B0C4DE" d="M40 12l2-4 12 6 6 12-2 2-6-10-12-6z"/>
+            </g>
+
+            <!-- Emblema UNI -->
+            <g id="svg-uni">
+                <path fill="#000" d="M4 8h56v48H4z"/>
+                <path fill="#7A1C1C" d="M8 12h48v40H8z"/>
+                <path fill="#F4B41A" d="M28 20h8v24h-8zM16 20h8v24h-8zM40 20h8v24h-8z"/>
+                <!-- Arco superior -->
+                <path fill="#F4B41A" d="M16 16h32v4H16z"/>
+            </g>
+
+            <!-- Adorno Esquina -->
+            <g id="svg-corner">
+                <rect x="0" y="0" width="24" height="24" fill="#000"/>
+                <rect x="4" y="4" width="16" height="16" fill="#F4B41A"/>
+                <rect x="8" y="8" width="8" height="8" fill="#7A1C1C"/>
+            </g>
+
+            <!-- Sprite Corazón (Vida) -->
+            <g id="svg-heart">
+                <path fill="#000" d="M8 4h8v4h4v4h4v8h-4v4h-4v4h-4v4h-8v-4H8v-4H4v-4H0v-8h4V8h4V4z M40 4h8v4h4v4h4v8h-4v4h-4v4h-4v4h-8v-4h-4v-4h-4v-4h-4v-8h4V8h4V4z"/>
+                <path fill="#E74C3C" d="M12 8h8v4h4v4h4v8h-4v4h-4v4h-4v4h-8v-4H8v-4H4v-8h4v-4h4V8z M44 8h8v4h4v4h4v8h-4v4h-4v4h-4v4h-8v-4h-4v-4h-4v-8h4v-4h4V8z"/>
+                <path fill="#FFF" d="M12 12h4v4h-4z M44 12h4v4h-4z"/>
+                <!-- Centro unión corazones si fuera doble, pero usaremos 1 individual -->
+            </g>
+            <g id="svg-heart-single">
+                <path fill="#000" d="M8 4h8v4h4v4h4v8h-4v4h-4v4h-4v4h-8v-4H8v-4H4v-4H0v-8h4V8h4V4z"/>
+                <path fill="#E74C3C" d="M12 8h4v4h4v4h4v4h-4v4h-4v4H8v-4H4v-4h4V8h4z"/>
+                <path fill="#FFF" d="M12 12h4v4h-4z"/>
+            </g>
+        </defs>
+    </svg>
+
+    <!-- PANTALLA INICIO -->
+    <div id="screen-start" class="screen active">
+        <div class="hero-graphics">
+            <svg class="pixel-art" viewBox="0 0 64 64" width="64" height="64"><use href="#svg-pickaxe"/></svg>
+            <svg class="pixel-art" viewBox="0 0 64 64" width="80" height="80"><use href="#svg-helmet"/></svg>
+            <svg class="pixel-art" viewBox="0 0 64 64" width="64" height="64"><use href="#svg-uni"/></svg>
+        </div>
+        <h1 class="retro-font">MISIÓN CUMPLE:<br><span style="font-size: 18px; color: #fff; text-shadow: 2px 2px #000;">EL DESAFÍO MINERO DE FABIO</span></h1>
+        <p class="subtitle">¡Feliz Cumpleaños, 1 de diciembre!</p>
+        <button class="btn-retro btn-guinda" onclick="startGame()" style="font-size: 18px; padding: 25px 35px; border-width: 6px;">PRESS START<br><br><span style="font-size:12px; color:var(--uni-oro);">INICIAR EXPEDICIÓN</span></button>
+    </div>
+
+    <!-- PANTALLA JUEGO -->
+    <div id="screen-game" class="screen">
+        <div id="game-container">
+            <div class="hud">
+                <div class="lives" id="ui-lives">
+                    <!-- Vidas inyectadas vía JS -->
+                </div>
+                <div class="progress retro-font" id="ui-progress">Nivel 1/10</div>
+                <button class="audio-btn" id="btn-audio" onclick="toggleAudio()" aria-label="Mute/Unmute">🔊</button>
+            </div>
+            
+            <div class="question-box" id="question-box">
+                <svg class="pixel-art corner-dec corner-tl" viewBox="0 0 24 24"><use href="#svg-corner"/></svg>
+                <svg class="pixel-art corner-dec corner-tr" viewBox="0 0 24 24"><use href="#svg-corner"/></svg>
+                <svg class="pixel-art corner-dec corner-bl" viewBox="0 0 24 24"><use href="#svg-corner"/></svg>
+                <svg class="pixel-art corner-dec corner-br" viewBox="0 0 24 24"><use href="#svg-corner"/></svg>
+                
+                <div class="question-text" id="ui-question">Cargando veta...</div>
+            </div>
+
+            <div class="options-grid" id="ui-options">
+                <!-- Botones inyectados vía JS -->
+            </div>
+
+            <div class="bottom-area">
+                <button class="btn-retro btn-oro retro-font" style="font-size: 18px;" onclick="showHint()">💡 USAR PISTA</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE PISTA -->
+    <div id="modal-hint" class="modal">
+        <div class="modal-content">
+            <svg class="pixel-art" viewBox="0 0 64 64" width="64" height="64" style="margin-bottom: 20px;"><use href="#svg-helmet"/></svg>
+            <div class="hint-text" id="ui-hint">Aquí va la pista...</div>
+            <button class="btn-retro btn-guinda retro-font" onclick="hideHint()">ENTENDIDO</button>
+        </div>
+    </div>
+
+    <!-- PANTALLA GAME OVER -->
+    <div id="screen-gameover" class="screen">
+        <svg class="pixel-art shake" viewBox="0 0 64 64" width="100" height="100" style="margin-bottom:20px;">
+            <!-- Rocas cayendo / Derrumbe simple -->
+            <path fill="#3E3B39" d="M10 0h10v10H10z M40 10h15v15H40z M20 30h20v20H20z"/>
+            <path fill="#2B2826" d="M15 5h10v10H15z M45 15h15v15H45z M25 35h20v20H25z"/>
+        </svg>
+        <h1 class="retro-font big-alert" style="color: var(--error);">¡DERRUMBE EN LA MINA!</h1>
+        <p class="subtitle">Te quedaste sin vidas.</p>
+        <button class="btn-retro btn-oro retro-font" onclick="resetGame()" style="margin-top: 20px;">REINTENTAR DESDE EL INICIO</button>
+    </div>
+
+    <!-- PANTALLA DE RECUPERACIÓN -->
+    <div id="screen-recovery" class="screen">
+        <h1 class="retro-font big-alert" style="color: var(--uni-oro);">¡FASE DE RECUPERACIÓN!</h1>
+        <p class="subtitle" style="max-width: 700px; font-size: 36px; text-shadow: 2px 2px #000;">Corrige tus errores para completar la veta y encontrar el oro.</p>
+        <button class="btn-retro btn-guinda retro-font" onclick="startRecoveryPhase()" style="margin-top: 30px; font-size: 20px;">CONTINUAR</button>
+    </div>
+
+    <!-- PANTALLA VICTORIA -->
+    <div id="screen-win" class="screen">
+        <h1 class="retro-font" style="color: var(--success); margin-bottom: 15px; font-size: 24px; text-shadow: 2px 2px #000;">¡EXPEDICIÓN EXITOSA!</h1>
+        
+        <div class="golden-ticket">
+            <div class="ticket-inner">
+                <svg class="pixel-art corner-dec corner-tl" viewBox="0 0 24 24" style="width:16px;height:16px;top:-8px;left:-8px;"><use href="#svg-corner"/></svg>
+                <svg class="pixel-art corner-dec corner-br" viewBox="0 0 24 24" style="width:16px;height:16px;bottom:-8px;right:-8px;"><use href="#svg-corner"/></svg>
+                
+                <div class="ticket-title retro-font">VALE POR UN ALMUERZO EJECUTIVO GRATIS</div>
+                <div class="ticket-details">
+                    <strong>Beneficiario:</strong> Fabio (¡Feliz cumpleaños, 1 de diciembre!)<br><br>
+                    <strong>Lugar:</strong> Universidad Nacional de Ingeniería (UNI)<br>
+                    <strong>Hora:</strong> 2:00 PM<br>
+                    <strong>Fecha:</strong> 1 de diciembre
+                </div>
+                <div class="ticket-stamp retro-font">MINAS UNI</div>
+            </div>
+        </div>
+        
+        <button class="btn-retro btn-rock retro-font" style="margin-top: 25px;" onclick="resetGame()">VOLVER A JUGAR</button>
+    </div>
+
+    <script>
+        /* ========================================================
+           SISTEMA DE AUDIO CHIPTUNE (Web Audio API)
+           ======================================================== */
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let isMuted = false;
+        let bgmInterval = null;
+        let isBgmPlaying = false;
+
+        // Función base de sintetizador
+        function playTone(freq, type, duration, vol=0.1, delay=0) {
+            if (isMuted) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+            
+            // Envolvente (ataque rápido, decaimiento)
+            gain.gain.setValueAtTime(0, audioCtx.currentTime + delay);
+            gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + delay + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start(audioCtx.currentTime + delay);
+            osc.stop(audioCtx.currentTime + delay + duration);
+        }
+
+        const SFX = {
+            correct: () => { // Sonido moneda/pico (sweep up)
+                if (isMuted) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.2);
+            },
+            wrong: () => { // Explosión (ruido/sierra abajo)
+                if (isMuted) return;
+                playTone(150, 'sawtooth', 0.3, 0.2, 0);
+                playTone(100, 'square', 0.4, 0.2, 0.1);
+            },
+            hint: () => { // Arpegio mágico
+                playTone(523.25, 'sine', 0.1, 0.1, 0); // C5
+                playTone(659.25, 'sine', 0.1, 0.1, 0.1); // E5
+                playTone(783.99, 'sine', 0.3, 0.1, 0.2); // G5
+            },
+            win: () => { // Fanfarria
+                const notes = [
+                    {f: 523.25, d: 0.15, del: 0}, 
+                    {f: 523.25, d: 0.15, del: 0.15}, 
+                    {f: 523.25, d: 0.15, del: 0.30}, 
+                    {f: 659.25, d: 0.3,  del: 0.45}, 
+                    {f: 783.99, d: 0.3,  del: 0.75}, 
+                    {f: 1046.50, d: 0.6, del: 1.05}
+                ];
+                notes.forEach(n => playTone(n.f, 'square', n.d, 0.15, n.del));
+            }
+        };
+
+        function startBGM() {
+            if (isBgmPlaying) return;
+            isBgmPlaying = true;
+            // Bajo de 8 bits simple en bucle (Ritmo minero)
+            const notes = [130.81, 155.56, 196.00, 155.56]; // C3, Eb3, G3, Eb3
+            let noteIdx = 0;
+            bgmInterval = setInterval(() => {
+                if(!isMuted && audioCtx.state === 'running') {
+                    playTone(notes[noteIdx], 'square', 0.15, 0.03);
+                    noteIdx = (noteIdx + 1) % notes.length;
+                }
+            }, 350);
+        }
+
+        function stopBGM() {
+            clearInterval(bgmInterval);
+            isBgmPlaying = false;
+        }
+
+        function toggleAudio() {
+            isMuted = !isMuted;
+            document.getElementById('btn-audio').innerText = isMuted ? '🔇' : '🔊';
+            if (!isMuted && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        /* ========================================================
+           DATOS DEL JUEGO (10 Preguntas)
+           ======================================================== */
+        const MASTER_QUESTIONS = [
+            {
+                q: "¿Cómo se llamaba nuestro partido?",
+                c: "los hijistas",
+                o: ["los +capitos", "hijitos", "downs trilce"],
+                h: "Se relaciona con hijito, el lider del partido"
+            },
+            {
+                q: "¿Quién era el antiprime?",
+                c: "bando",
+                o: ["el negro", "la gorda", "olulin"],
+                h: "Relacionado a tu primera ex"
+            },
+            {
+                q: "¿A quién botaron por decir azul?",
+                c: "Mateo",
+                o: ["mote", "bando", "cunyas"],
+                h: "Suele ser sacado del salón"
+            },
+            {
+                q: "¿Qué lugar frecuentábamos más cuando salíamos en grupo?",
+                c: "parque Huáscar",
+                o: ["mall del sur", "parque industrial", "gatitas"],
+                h: "Siempre jugamos algún deporte en ese lugar"
+            },
+            {
+                q: "¿Con quién casi se besa Claudio en su casa?",
+                c: "el negro",
+                o: ["el menor", "cunyis", "mote"],
+                h: "ambos lo niegan"
+            },
+            {
+                q: "¿Quién comenzó con el apodo de colón?",
+                c: "mote",
+                o: ["el negro", "bando", "mateo"],
+                h: "está entre 2 personas que se juntan mucho"
+            },
+            {
+                q: "¿Dónde solemos cenar en la UNI?",
+                c: "Chamo",
+                o: ["Señito", "Plaza norte", "Habich"],
+                h: "Fue a raiz de una traicion"
+            },
+            {
+                q: "¿Quién se cae como trapo siempre que jugamos?",
+                c: "El negro",
+                o: ["uruchi", "Mote", "Menor"],
+                h: "Tiene carita de tarado"
+            },
+            {
+                q: "¿Quién dijo que mote y cunyas hacian choque de mundos?",
+                c: "Nayra",
+                o: ["La hermana del menor", "Mireya", "Negro"],
+                h: "Estaba con Jose miguel"
+            },
+            {
+                q: "¿Dónde solemos almorzar en la UNI?",
+                c: "Todolight",
+                o: ["Velifiis", "Refugio", "FIQT"],
+                h: "Es en FIIS"
+            }
+        ];
+
+        /* ========================================================
+           LÓGICA PRINCIPAL DEL JUEGO
+           ======================================================== */
+        const MAX_LIVES = 2;
+        let lives = MAX_LIVES;
+        let currentQueue = [];
+        let failedQueue = [];
+        let currentIdx = 0;
+        let isRecovery = false;
+        let originalTotal = MASTER_QUESTIONS.length;
+
+        function shuffleArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function updateHUD() {
+            const livesContainer = document.getElementById('ui-lives');
+            livesContainer.innerHTML = '';
+            // Renderizar SVG de corazones
+            for(let i=0; i<lives; i++) {
+                livesContainer.innerHTML += `<svg class="pixel-art" viewBox="0 0 32 32" width="24" height="24" style="margin-right:2px;"><use href="#svg-heart-single" transform="scale(1.5)"/></svg>`;
+            }
+            if(lives === 0) livesContainer.innerHTML = '☠️';
+            
+            let label = isRecovery ? `Recuperación (${currentIdx + 1}/${currentQueue.length})` : `Nivel ${currentIdx + 1}/${originalTotal}`;
+            document.getElementById('ui-progress').innerText = label;
+        }
+
+        function renderQuestion() {
+            const qData = currentQueue[currentIdx];
+            document.getElementById('ui-question').innerText = qData.q;
+            document.getElementById('ui-hint').innerText = qData.h;
+
+            // Preparar y mezclar opciones
+            let allOptions = [qData.c, ...qData.o];
+            allOptions = shuffleArray(allOptions);
+
+            const optionsContainer = document.getElementById('ui-options');
+            optionsContainer.innerHTML = '';
+            
+            const letters = ['A', 'B', 'C', 'D'];
+
+            allOptions.forEach((optText, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-retro option-btn';
+                btn.innerHTML = `<span class="option-letter">${letters[index]}</span> ${optText}`;
+                btn.onclick = () => checkAnswer(btn, optText, qData.c);
+                optionsContainer.appendChild(btn);
+            });
+
+            updateHUD();
+        }
+
+        function checkAnswer(btnElement, selected, correct) {
+            // Bloquear clics múltiples
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+            if (selected === correct) {
+                // RESPUESTA CORRECTA
+                btnElement.style.backgroundColor = 'var(--success)';
+                btnElement.style.color = '#000';
+                btnElement.style.borderColor = '#FFF';
+                SFX.correct();
+                createParticles(btnElement, 'gold');
+                setTimeout(nextQuestion, 1000);
+            } else {
+                // RESPUESTA INCORRECTA
+                btnElement.style.backgroundColor = 'var(--error)';
+                btnElement.style.color = '#fff';
+                btnElement.style.borderColor = '#000';
+                SFX.wrong();
+                createParticles(btnElement, 'red');
+                
+                const gameContainer = document.getElementById('game-container');
+                gameContainer.classList.add('shake');
+                setTimeout(() => gameContainer.classList.remove('shake'), 400);
+                
+                lives--;
+                updateHUD();
+
+                const currentQ = currentQueue[currentIdx];
+                if (!failedQueue.includes(currentQ)) {
+                    failedQueue.push(currentQ);
+                }
+
+                if (lives <= 0) {
+                    setTimeout(gameOver, 800);
+                } else {
+                    setTimeout(nextQuestion, 1200);
+                }
+            }
+        }
+
+        function nextQuestion() {
+            currentIdx++;
+            if (currentIdx >= currentQueue.length) {
+                // Fin de la ronda
+                if (failedQueue.length > 0) {
+                    showScreen('screen-recovery');
+                } else {
+                    winGame();
+                }
+            } else {
+                renderQuestion();
+            }
+        }
+
+        function startRecoveryPhase() {
+            isRecovery = true;
+            currentQueue = [...failedQueue];
+            failedQueue = []; // Limpiar para que si falla de nuevo, se vuelva a encolar
+            currentIdx = 0;
+            showScreen('screen-game');
+            renderQuestion();
+        }
+
+        function startGame() {
+            if(audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            resetState();
+            startBGM();
+            showScreen('screen-game');
+            renderQuestion();
+        }
+
+        function resetState() {
+            lives = MAX_LIVES;
+            isRecovery = false;
+            currentIdx = 0;
+            currentQueue = [...MASTER_QUESTIONS];
+            failedQueue = [];
+        }
+
+        function resetGame() {
+            resetState();
+            showScreen('screen-game');
+            renderQuestion();
+        }
+
+        function gameOver() {
+            showScreen('screen-gameover');
+        }
+
+        function winGame() {
+            stopBGM();
+            SFX.win();
+            showScreen('screen-win');
+            generateConfetti();
+        }
+
+        /* ========================================================
+           INTERFAZ MODAL Y EFECTOS VISUALES
+           ======================================================== */
+        function showHint() {
+            SFX.hint();
+            document.getElementById('modal-hint').classList.add('visible');
+        }
+
+        function hideHint() {
+            document.getElementById('modal-hint').classList.remove('visible');
+        }
+
+        // Partículas de acierto/error
+        function createParticles(element, type) {
+            const rect = element.getBoundingClientRect();
+            const colors = type === 'gold' ? ['#F4B41A', '#FFF', '#B8860B'] : ['#E74C3C', '#000', '#C0392B'];
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Centro del botón
+                particle.style.left = (rect.left + rect.width / 2) + 'px';
+                particle.style.top = (rect.top + rect.height / 2) + 'px';
+                
+                // Dirección radial aleatoria
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 40 + Math.random() * 80;
+                const tx = Math.cos(angle) * velocity + 'px';
+                const ty = Math.sin(angle) * velocity + 'px';
+                
+                particle.style.setProperty('--tx', tx);
+                particle.style.setProperty('--ty', ty);
+                
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 800);
+            }
+        }
+
+        // Confeti Final
+        function generateConfetti() {
+            const colors = ['#F4B41A', '#7A1C1C', '#2ECC71', '#FFFFFF', '#3E3B39'];
+            for (let i = 0; i < 150; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'particle';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    // Comienza en el centro
+                    confetti.style.left = '50%';
+                    confetti.style.top = '50%';
+                    
+                    const angle = Math.random() * Math.PI * 2;
+                    const velocity = 100 + Math.random() * 300;
+                    confetti.style.setProperty('--tx', Math.cos(angle) * velocity + 'px');
+                    confetti.style.setProperty('--ty', Math.sin(angle) * velocity + 'px');
+                    
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 1000);
+                }, i * 15);
+            }
+        }
+    </script>
+</body>
+</html>
